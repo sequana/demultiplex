@@ -19,9 +19,9 @@ file to summarise and plot the number of reads per lane and per sample.
 import json
 
 import colorlog
+import pandas as pd
+import pylab
 
-from sequana.lazy import pandas as pd
-from sequana.lazy import pylab
 
 logger = colorlog.getLogger(__name__)
 
