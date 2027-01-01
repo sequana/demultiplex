@@ -19,9 +19,8 @@ classifiers = [
         "Intended Audience :: Science/Research",
         "License :: OSI Approved :: BSD License",
         "Operating System :: POSIX :: Linux",
-        "Programming Language :: Python :: 3.9",
-        "Programming Language :: Python :: 3.10",
         "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Topic :: Scientific/Engineering :: Bio-Informatics",
         "Topic :: Scientific/Engineering :: Information Analysis",
@@ -41,7 +40,7 @@ click-completion = ">=0.5.2"
 
 
 snakemake = ">=7.32"
-pulp = ">=2.7"
+pulp = ">=2.8"
 [tool.poetry.scripts]
 sequana_demultiplex = "sequana_pipelines.demultiplex.main:main"
 

@@ -3,4 +3,4 @@ channels:
 - conda-forge
 - defaults
 dependencies:
-- pulp>=2.7
+- pulp>=2.8
