@@ -13,7 +13,7 @@ mapping:
                 type: str
             "mode":
                 type: str
-                enum: ["bcl2fastq", "cellranger_atac"]
+                enum: ["bcl2fastq", "cellranger_atac", "bclconvert"]
 
     "apptainers":
         type: any

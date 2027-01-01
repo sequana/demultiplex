@@ -72,7 +72,7 @@ rule plot_unknown_barcodes:
         csv20= "undetermined_barcodes_20.csv",
         png= "barcodes.png"
     run:
-        from sequana.demultiplex import StatsFile
+        from sequana_pipelines.demultiplex.stats import StatsFile
         from pylab import savefig
         import pandas as pd
 
@@ -148,6 +148,7 @@ elif mode == "bclconvert":
             indir=config["general"]["input_directory"],
             bcl_sampleproject_subdirectories="true" if config['bclconvert']['bcl_sampleproject_subdirectories'] else "false",
             no_lane_splitting="--no-lane-splitting true" if config['bclconvert']['merge_all_lanes'] else "--no-lane-splitting false",
+            strict_mode="true" if config['bclconvert']['strict_mode'] else "false",
             options=config['bclconvert']['options']
         threads: config['bclconvert']['threads']
         resources:
@@ -156,6 +157,11 @@ elif mode == "bclconvert":
             config['apptainers']['bcl_convert']
         shell:
             """
+            # bcl-convert writes in /var/log/bcl-convert. A local bcl-convert may be a wrapper around
+            # a container where that directory is read-only, so we bind a writable one.
+            mkdir -p bcl_convert_logs
+            export SINGULARITY_BINDPATH="$PWD/bcl_convert_logs:/var/log/bcl-convert${{SINGULARITY_BINDPATH:+,$SINGULARITY_BINDPATH}}"
+
             bcl-convert --sample-sheet {input.samplesheet} \
                 --bcl-input-directory {params.indir} \
                 --output-directory . \
@@ -164,6 +170,7 @@ elif mode == "bclconvert":
                 --bcl-num-compression-threads {threads} \
                 --bcl-sampleproject-subdirectories {params.bcl_sampleproject_subdirectories} \
                 {params.no_lane_splitting} \
+                --strict-mode {params.strict_mode} \
                 {params.options}
             """
 
@@ -224,7 +231,7 @@ rule plot_barplot_samples:
     output:
         barplot="samples.png"
     run:
-        from sequana.demultiplex import StatsFile
+        from sequana_pipelines.demultiplex.stats import StatsFile
         s = StatsFile(input[0])
         s.barplot_per_sample(filename=output.barplot)
 
@@ -235,7 +242,7 @@ rule plot_summary:
         summary= "Stats/summary.txt",
         barplot= "summary.png"
     run:
-        from sequana.demultiplex import StatsFile
+        from sequana_pipelines.demultiplex.stats import StatsFile
         s = StatsFile(input[0])
         s.barplot_summary(filename=output.barplot)
         # save summary at the end because barplot output is not set.

@@ -60,3 +60,7 @@ target/
 
 #Ipython Notebook
 .ipynb_checkpoints
+
+# output of manual test runs
+test/fastq/
+bcl_convert_logs/
