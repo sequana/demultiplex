@@ -148,6 +148,7 @@ elif mode == "bclconvert":
             indir=config["general"]["input_directory"],
             bcl_sampleproject_subdirectories="true" if config['bclconvert']['bcl_sampleproject_subdirectories'] else "false",
             no_lane_splitting="--no-lane-splitting true" if config['bclconvert']['merge_all_lanes'] else "--no-lane-splitting false",
+            strict_mode="true" if config['bclconvert']['strict_mode'] else "false",
             options=config['bclconvert']['options']
         threads: config['bclconvert']['threads']
         resources:
@@ -164,6 +165,7 @@ elif mode == "bclconvert":
                 --bcl-num-compression-threads {threads} \
                 --bcl-sampleproject-subdirectories {params.bcl_sampleproject_subdirectories} \
                 {params.no_lane_splitting} \
+                --strict-mode {params.strict_mode} \
                 {params.options}
             """
 

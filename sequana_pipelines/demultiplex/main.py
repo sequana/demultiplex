@@ -100,9 +100,8 @@ this flag(--no-ignore-missing-bcls). """,
     is_flag=True,
     default=False,
     show_default=True,
-    help="""In bclconvert, the option --strict-mode implies that
-corrupted bcls are ignored and replaced with N with a quality score of 2 (#)
-equivalent as ignore_missing_bcls set to True with bcl2fastq""",
+    help="""For bcl-convert only. Abort if any input file is missing or corrupt. By default,
+such files are ignored, as with ignore_missing_bcls in bcl2fastq""",
 )
 @click.option(
     "--bgzf-compression",
@@ -198,7 +197,6 @@ def main(**options):
 
 
     cfg.bclconvert.threads = options.threads
-    cfg.bcl2fastq.strict_mode = not options.strict_mode
 
     merge = options.merging_strategy == "merge"
     cfg.bcl2fastq.merge_all_lanes = merge
@@ -220,7 +218,7 @@ def main(**options):
         # bcl-convert writes logs to /var/log/bcl-convert which is read-only inside
         # Apptainer/Singularity containers. Bind a local writable directory instead.
         if options.apptainer_prefix:
-            log_dir = os.path.abspath("bcl_convert_logs")
+            log_dir = os.path.abspath(os.path.join(manager.workdir, "bcl_convert_logs"))
             os.makedirs(log_dir, exist_ok=True)
             bind = f"--bind {log_dir}:/var/log/bcl-convert"
             options.apptainer_args = f"{options.apptainer_args} {bind}".strip()
