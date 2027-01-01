@@ -157,6 +157,11 @@ elif mode == "bclconvert":
             config['apptainers']['bcl_convert']
         shell:
             """
+            # bcl-convert writes in /var/log/bcl-convert. A local bcl-convert may be a wrapper around
+            # a container where that directory is read-only, so we bind a writable one.
+            mkdir -p bcl_convert_logs
+            export SINGULARITY_BINDPATH="$PWD/bcl_convert_logs:/var/log/bcl-convert${{SINGULARITY_BINDPATH:+,$SINGULARITY_BINDPATH}}"
+
             bcl-convert --sample-sheet {input.samplesheet} \
                 --bcl-input-directory {params.indir} \
                 --output-directory . \

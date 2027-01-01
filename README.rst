@@ -18,7 +18,7 @@
 
 This is is the **demultiplex** pipeline from the `Sequana <https://sequana.readthedocs.org>`_ projet
 
-:Overview: Runs bcl2fastq on raw BCL data and creates plots to ease the QC validation
+:Overview: Runs bcl2fastq or bcl-convert on raw BCL data and creates plots to ease the QC validation
 :Input: A valid Illumina base calling directory and sample sheet file
 :Output: An HTML report, a set of PNG files and the expected FastQ files
 :Status: production
@@ -49,8 +49,8 @@ useful for e.g. NextSeq sequencers.
 
 This creates a directory **fastq**. You just need to execute the pipeline::
 
-    cd demultiplex
-    sh demultiplex.sh  # for a local run
+    cd fastq
+    bash demultiplex.sh  # for a local run
 
 These commands launch a snakemake pipeline. If you are familiar with snakemake, you can retrieve the demultiplex.rules and config.yaml files and then execute the pipeline yourself with specific parameters::
 
@@ -66,12 +66,54 @@ followed by *merge*::
     sequana_demultiplex --bcl-directory bcl_data --merging-strategy merge --sample-sheet SampleSheet.csv
 
 
+Using bcl-convert
+~~~~~~~~~~~~~~~~~
+
+bcl2fastq is used by default. Add **--use-bcl-convert** to demultiplex with Illumina's
+bcl-convert instead::
+
+    sequana_demultiplex --use-bcl-convert --bcl-directory bcl_data --sample-sheet SampleSheet.csv \
+        --merging-strategy merge --apptainer-prefix ~/images
+
+With **--apptainer-prefix**, the bcl-convert image is downloaded into that directory and
+reused afterwards. Without it, *bcl-convert* must be installed and found in your PATH.
+bcl-convert writes its logs in */var/log/bcl-convert*. If your local *bcl-convert* runs inside
+a container (e.g. installed with damona), the pipeline binds *bcl_convert_logs/* from the
+working directory there. A native installation needs that system directory to be writable.
+
+bcl-convert expects a sample sheet in version 2 format. FASTQ files are sorted into one
+directory per project, so provide a *Sample_Project* column::
+
+    [Header]
+    FileFormatVersion,2
+
+    [BCLConvert_Settings]
+    SoftwareVersion,4.2.7
+    AdapterRead1,AGATCGGAAGAGCACACGTCTGAACTCCAGTCA
+    AdapterRead2,AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT
+
+    [BCLConvert_Data]
+    Sample_ID,index,Sample_Project
+    Sample1,ATCACG,ProjectA
+    Sample2,CGATGT,ProjectA
+
+Differences with the bcl2fastq mode:
+
+- the number of barcode mismatches is set in the sample sheet (*BarcodeMismatchesIndex1*
+  and *BarcodeMismatchesIndex2* settings); **--mismatch** is ignored.
+- missing or corrupt input files are ignored by default. Use **--strict-mode** to abort instead.
+- **--bgzf-compression** and **--no-ignore-missing-bcls** apply to bcl2fastq only.
+- the sample sheet is not checked when the pipeline is created; errors are reported by
+  bcl-convert when the pipeline runs.
+
+
 Requirements
 ~~~~~~~~~~~~
 
-This pipeline requires the following third-party tool(s):
+This pipeline requires one of the following third-party tools:
 
-- bcl2fastq 2.20.0
+- bcl2fastq 2.20.0 (default)
+- bcl-convert 4.2.7 (with **--use-bcl-convert**; provided as an image with **--apptainer-prefix**)
 
 This software has an end-user license agreement (EULA). Given the EULA details
 of this software, it cannot be distributed according to ` Illumina license <https://support.illumina.com/content/dam/illumina-support/documents/downloads/software/bcl2fastq/bcl2fastq2-v2-20-eula.pdf>`_
@@ -98,7 +140,7 @@ Details
 ~~~~~~~~~
 .. image:: https://raw.githubusercontent.com/sequana/demultiplex/master/sequana_pipelines/demultiplex/dag.png
 
-This pipeline runs bcl2fastq 2.20 and creates a set of diagnostics plots to help
+This pipeline runs bcl2fastq 2.20 (or bcl-convert 4.2.7) and creates a set of diagnostics plots to help
 deciphering common issues such as missing index and sample sheet errors.
 
 
@@ -117,7 +159,9 @@ Changelog
 Version   Description
 ========= =======================================================================
 1.7.0     * the StatsFile class moves from sequana to this pipeline; fix the blank
-            barcodes.png
+            barcodes.png; with bcl-convert, --strict-mode is now taken into account
+            and its logs are written in the working directory; fix bcl-convert installed
+            as a local container wrapper
 1.6.0     * implement bclconvert along bcl2fastq (use --use-bcl-convert)
 1.5.2     * rename requirements.txt into tools.txt; update __init__
 1.5.1     * switch working directory to fastq instead of demultiplex(regression)
