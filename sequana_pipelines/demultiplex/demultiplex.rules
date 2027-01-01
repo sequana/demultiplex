@@ -72,7 +72,7 @@ rule plot_unknown_barcodes:
         csv20= "undetermined_barcodes_20.csv",
         png= "barcodes.png"
     run:
-        from sequana.demultiplex import StatsFile
+        from sequana_pipelines.demultiplex.stats import StatsFile
         from pylab import savefig
         import pandas as pd
 
@@ -224,7 +224,7 @@ rule plot_barplot_samples:
     output:
         barplot="samples.png"
     run:
-        from sequana.demultiplex import StatsFile
+        from sequana_pipelines.demultiplex.stats import StatsFile
         s = StatsFile(input[0])
         s.barplot_per_sample(filename=output.barplot)
 
@@ -235,7 +235,7 @@ rule plot_summary:
         summary= "Stats/summary.txt",
         barplot= "summary.png"
     run:
-        from sequana.demultiplex import StatsFile
+        from sequana_pipelines.demultiplex.stats import StatsFile
         s = StatsFile(input[0])
         s.barplot_summary(filename=output.barplot)
         # save summary at the end because barplot output is not set.

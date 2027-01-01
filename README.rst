@@ -116,6 +116,8 @@ Changelog
 ========= =======================================================================
 Version   Description
 ========= =======================================================================
+1.7.0     * the StatsFile class moves from sequana to this pipeline; fix the blank
+            barcodes.png
 1.6.0     * implement bclconvert along bcl2fastq (use --use-bcl-convert)
 1.5.2     * rename requirements.txt into tools.txt; update __init__
 1.5.1     * switch working directory to fastq instead of demultiplex(regression)
